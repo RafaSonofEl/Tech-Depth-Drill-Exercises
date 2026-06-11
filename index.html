@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technical Fluency Drills</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f9f8f6; color: #1a1a1a; line-height: 1.6; }
+  .container { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .prog-wrap { background: #e5e3de; border-radius: 4px; height: 5px; margin-bottom: 1.5rem; }
+  .prog { height: 5px; background: #555; border-radius: 4px; transition: width .3s; width: 0%; }
+  .prog-label { font-size: 12px; color: #888; margin-top: 4px; margin-bottom: 1.5rem; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab { font-size: 13px; padding: 6px 14px; border: 1px solid #d0cec8; border-radius: 20px; background: #fff; color: #555; cursor: pointer; transition: all .15s; }
+  .tab:hover { background: #f0ede8; }
+  .tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .card { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .meta { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .b-verbal { background: #dbeafe; color: #1d4ed8; }
+  .b-written { background: #dcfce7; color: #166534; }
+  .b-mins { background: #f3f4f6; color: #6b7280; font-weight: 400; }
+  .drill-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .prompt { font-size: 14px; background: #f9f8f6; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; line-height: 1.65; white-space: pre-wrap; }
+  .guide { font-size: 13px; color: #555; padding-left: 1.2rem; margin-bottom: 12px; }
+  .guide li { margin-bottom: 4px; }
+  .reveal-btn { font-size: 13px; padding: 6px 14px; border: 1px solid #d0cec8; border-radius: 8px; background: #fff; color: #555; cursor: pointer; margin-bottom: 10px; }
+  .reveal-btn:hover { background: #f0ede8; }
+  .model { font-size: 13px; border-left: 3px solid #d0cec8; padding: 10px 14px; margin-bottom: 12px; line-height: 1.75; display: none; white-space: pre-wrap; }
+  .model.vis { display: block; }
+  .model-note { font-size: 11px; color: #999; display: block; margin-bottom: 8px; font-style: normal; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .done-btn { font-size: 13px; padding: 6px 16px; border: 1px solid #d0cec8; border-radius: 8px; background: #fff; color: #1a1a1a; cursor: pointer; }
+  .done-btn:hover { background: #f0ede8; }
+  .done-btn.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .section-note { font-size: 12px; color: #888; margin: 1.5rem 0 .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Technical fluency drills</h1>
+  <p class="sub">45–60 min sessions. Verbal drills: speak out loud, record yourself. Written drills: type your answer before revealing the model.</p>
+  <div class="prog-wrap"><div class="prog" id="prog"></div></div>
+  <div class="prog-label" id="prog-label">0 of 18 complete</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const M = {
+  webhooks: { label: "Webhooks", drills: [
+    { t: "What is a webhook", f: "verbal", m: 8,
+      p: "Without notes: explain what a webhook is to a non-technical property manager whose CRM stops updating when a lease is signed. Under 90 seconds. End with what you'd check first if it broke.",
+      g: ["No jargon — use analogy", "Under 90 seconds", "Name one specific failure mode at the end"],
+      a: `A webhook is a notification system between two pieces of software. When something happens in one — a lease gets signed — it immediately sends a message to another system saying "this just happened, update yourself." It's real-time, not a nightly sync.\n\nIf it broke, the first thing I'd check is whether the destination URL the webhook is sending to is still correct and accepting requests — that's usually where the break is.` },
+
+    { t: "Broken webhook: message to engineering", f: "written", m: 10,
+      p: "A customer's storEDGE integration stopped pushing move-out events after a platform update last week. Move-in events are still working fine. Write the message you'd send to your engineering contact to scope the fix. Under 150 words.",
+      g: ["State what's broken, when it started, what you've already ruled out", "Ask a specific question — not just 'can you look at this'", "Keep it under 150 words"],
+      a: `Hey — seeing an issue with the storEDGE integration for [customer]. Move-out events stopped hitting our endpoint around the 4th, which lines up with a storEDGE platform update. Move-in events are still coming through fine, so it's event-type-specific.\n\nI've confirmed the endpoint URL is unchanged and the customer hasn't rotated credentials. Can you check whether storEDGE changed the event schema or payload structure for move-outs in that release, and whether our listener needs to be updated to match? Trying to give the customer a timeline by EOD.` },
+
+    { t: "Four webhook failure states", f: "verbal", m: 8,
+      p: "Name four reasons a webhook can fail and what you'd check for each. Out loud, without notes. Target under 2 minutes.",
+      g: ["Wrong endpoint URL", "Expired auth / rotated secret", "Schema mismatch after a source system update", "Receiving server timeout"],
+      a: `Wrong endpoint — verify the destination URL matches what the receiver expects.\n\nAuth failure — check whether the webhook secret or API key has rotated.\n\nSchema mismatch — the sending system may have changed the payload structure after an update; compare the current payload to what the listener expects.\n\nReceiver timeout — the endpoint is live but too slow to respond, so the sender marks it failed; check server logs for latency spikes.` },
+
+    { t: "Industry translation: same pattern, different vertical", f: "written", m: 8,
+      p: "You're interviewing at a healthtech company. They ask about event-driven integration experience. Write 2 sentences mapping your storEDGE/Uniti work to their context — without mentioning real estate until the second sentence.",
+      g: ["Lead with the architecture pattern, not the industry", "Name specific technical elements: webhooks, event payloads, schema validation"],
+      a: `The core of my recent implementation work was event-driven: a state change in one system fires an event payload, a downstream consumer validates the schema and takes action, and my job was scoping which events mattered for each customer's workflow, building failure handling, and debugging when the chain broke. The domain was real estate and self-storage, but the architecture is identical to appointment status events in a clinical system or transaction events in a payments platform.` }
+  ]},
+
+  json: { label: "JSON / APIs", drills: [
+    { t: "Read and flag a broken payload", f: "written", m: 12,
+      p: `Describe in plain English what this payload contains, then flag everything wrong with it:\n\n{"event":"lease_signed","tenant_id":"T-8821","unit":"4B","start_date":"2024-13-01","monthly_rent":2450,"agent_notified":null}`,
+      g: ["Identify every field and what it means", "Flag the malformed date — month 13 doesn't exist", "Flag the null and explain its downstream risk"],
+      a: `Lease-signed event for tenant T-8821 in unit 4B, with a monthly rent of $2,450.\n\nTwo problems. First: start_date is malformed — month 13 doesn't exist, which will break any system trying to parse it as a date. Second: agent_notified is null, meaning the notification step either didn't run or wasn't populated — depending on what downstream systems expect, this causes a silent failure or an exception. I'd flag both to engineering before letting this hit the integration layer.` },
+
+    { t: "Explain REST status codes", f: "verbal", m: 8,
+      p: "Explain what a REST API is and what 200, 400, 401, 404, and 500 mean — orienting a new CSM who'll be triaging integration tickets. Under 60 seconds.",
+      g: ["Use one concrete example for the API explanation", "Status codes should be memorable, not just recited"],
+      a: `A REST API is how two systems talk over the web — one sends a request to a URL, the other responds with data or a confirmation.\n\nStatus codes: 200 means it worked. 400 means the request was malformed — bad data on our end. 401 means authentication failed — wrong or expired credentials. 404 means the endpoint doesn't exist — usually a bad URL. 500 means the other system broke — not our fault, but we track it and tell the customer.` },
+
+    { t: "401 errors: customer message and engineering Slack", f: "written", m: 10,
+      p: "Your monitoring shows the Yardi integration for a customer is returning 401 errors since yesterday morning. Write both: the customer-facing update, and the internal Slack message to engineering.",
+      g: ["Customer: plain language, no status codes, clear next step", "Engineering: specific, actionable, include the status code"],
+      a: `Customer message:\n"We're seeing a sync issue between your Yardi account and Uniti that started yesterday morning. This is typically caused by a credential refresh on the Yardi side — can you confirm whether any API keys or passwords were recently rotated? Once we know, we can get the connection restored quickly."\n\nEngineering Slack:\n"Yardi integration for [customer] returning 401s since ~9am yesterday. Likely a credential rotation on their end. Can you confirm the token we're holding is current, and whether they need to re-auth through integration settings?"` }
+  ]},
+
+  sql: { label: "SQL", drills: [
+    { t: "Read a query, explain it", f: "verbal", m: 10,
+      p: `Without running it, explain what this query does and what business question it answers:\n\nSELECT unit_id, COUNT(*) as ticket_count\nFROM support_tickets\nWHERE status = 'open'\nGROUP BY unit_id\nHAVING COUNT(*) > 2\nORDER BY ticket_count DESC;`,
+      g: ["Name each clause and what it does", "Describe the output columns", "State the business question this answers"],
+      a: `This finds units with more than two open support tickets, ranked by worst first.\n\nSELECT pulls the unit ID and a count of tickets. WHERE filters to open tickets only. GROUP BY aggregates by unit. HAVING removes units with two or fewer — so you only see the problem cases. ORDER BY puts the highest volume at the top.\n\nBusiness question: which units have unresolved issues piling up that need attention?` },
+
+    { t: "Write a query from a business question", f: "written", m: 12,
+      p: "A customer asks: how many tenants moved out in the last 90 days, and what was the average length of their lease?\n\nTable: tenants\nColumns: tenant_id, move_in_date, move_out_date, unit_id\n\nWrite the SQL query.",
+      g: ["Exclude null move_out_date — those are still-active tenants", "Use date functions for the 90-day window", "Comment your logic"],
+      a: `SELECT
+  COUNT(*) AS moveouts_90d,
+  AVG(DATEDIFF(move_out_date, move_in_date)) AS avg_lease_days
+FROM tenants
+WHERE move_out_date IS NOT NULL
+  AND move_out_date >= DATE_SUB(CURDATE(), INTERVAL 90 DAY);
+
+-- IS NOT NULL excludes active tenants
+-- DATE_SUB bounds to the 90-day window
+-- DATEDIFF gives lease length in days; divide by 30 if months preferred` },
+
+    { t: "Explain INNER vs LEFT JOIN", f: "verbal", m: 8,
+      p: "Explain what a JOIN does, the difference between INNER and LEFT JOIN, and give a concrete example using tables that would exist in a real B2B or property management system. Under 75 seconds.",
+      g: ["Use an analogy or concrete example", "Name two real tables the join would connect"],
+      a: `A JOIN combines rows from two tables based on a shared column.\n\nINNER JOIN returns only rows where the match exists in both tables — records without a match on either side are excluded.\n\nLEFT JOIN returns everything from the left table, with nulls where no match exists on the right.\n\nExample: JOIN a units table to a support_tickets table on unit_id. INNER JOIN gives me only units that have open tickets. LEFT JOIN gives me all units — including ones with no tickets — which is what I need to see occupancy alongside support volume.` }
+  ]},
+
+  auth: { label: "OAuth / Auth", drills: [
+    { t: "Explain OAuth without jargon", f: "verbal", m: 10,
+      p: "A customer's IT administrator asks you to explain how the Uniti-to-Yardi OAuth connection works and why they don't need to share their Yardi password with you. Under 90 seconds.",
+      g: ["Use a concrete analogy — valet key, Google app permissions, etc.", "Explain the token without using the word 'token' first", "Address the security question directly"],
+      a: `Instead of giving Uniti your Yardi password, you log into Yardi directly and authorize Uniti to access specific data on your behalf. Yardi then gives Uniti a temporary access pass — a long string of characters that only works for the specific actions you approved. Uniti never sees your password, and you can revoke that access from your Yardi settings at any time without changing anything else. It's the same mechanism as connecting a third-party app to your Google account.` },
+
+    { t: "SSO and SCIM explained to IT", f: "written", m: 10,
+      p: "An enterprise customer's IT team asks: what is SSO, do you support it, and what does SCIM add on top of it? Write an accurate, clear response under 120 words.",
+      g: ["SSO: authenticate once, access multiple apps via identity provider", "SCIM: automates user provisioning and deprovisioning", "Don't overclaim on product capabilities — hedge appropriately"],
+      a: `SSO lets your team log into Uniti using your existing identity provider — Okta, Azure AD, Google Workspace — without a separate password. Authenticate once with your IdP, and access carries over.\n\nSCIM goes further: it automates the user lifecycle. When you add someone to your IdP, they're automatically provisioned in Uniti. When someone leaves and you remove them from your IdP, their Uniti access is revoked automatically — no manual cleanup required.\n\nDepending on your plan, we typically support both. Happy to connect you with our technical team to walk through the specific setup for your environment.` },
+
+    { t: "401 vs 403", f: "verbal", m: 5,
+      p: "Explain the difference between a 401 and 403 HTTP error and give one real integration example for each. Target 45 seconds.",
+      g: ["401: system doesn't know who you are", "403: system knows who you are but won't allow the action", "Real-world examples anchor the distinction"],
+      a: `401 means the system doesn't recognize who's making the request — the API key is missing, expired, or wrong.\n\n403 means the system knows who you are but won't let you do that specific thing — correct credentials, wrong permissions.\n\nIn practice: a 401 usually means a credential rotation broke the connection. A 403 usually means the API key has the right access level for some endpoints but not the one being called — a scoping issue from the initial setup.` }
+  ]},
+
+  patterns: { label: "Cross-industry patterns", drills: [
+    { t: "Lead with pattern, not industry", f: "verbal", m: 10,
+      p: "You're interviewing at a healthtech company. They ask: 'Do you have experience with event-driven integrations?' Answer using your Uniti/Christine work as evidence — without mentioning real estate until the very end of your answer.",
+      g: ["Lead with the architecture pattern", "Name specific technical elements: webhooks, event payloads, schema validation, failure handling", "Connect to their industry at the end, not the beginning"],
+      a: `Yes. The core of my recent implementation work was event-driven: systems fire events on state changes, downstream consumers validate the schema and take action, and my job was scoping which events mattered, building failure handling, and debugging breaks in the chain. I also built the agent configuration layer that sat on top of that event stream and determined how the AI responded based on what it received.\n\nThe domain was real estate and self-storage, but that pattern — event in, validate, route, act — is identical to appointment status events in a clinical system or transaction events in a payments platform.` },
+
+    { t: "Map your portfolio to three industries", f: "written", m: 12,
+      p: "Write three parallel sentences, each mapping one specific technical thing you built in the Uniti AI work (Christine, Ceddy, or the broader implementation work) to a different industry: healthtech, edtech, fintech.\n\nBe specific: name the component, not just 'I built an integration.'",
+      g: ["Focus on structural/architectural parallel, not surface features", "Name the actual component in your work and its equivalent in the target industry"],
+      a: `The Cloudflare Worker backend I built for Christine — receiving webhook events, routing them to the right handler, and returning structured responses — is structurally identical to a clinical events processor that routes ADT feeds from an EHR to downstream care management tools.\n\nThe knowledge base architecture I developed, where a single agent configuration layer served multiple facility types from the same underlying schema, maps directly to an LMS content delivery system that serves district-specific curriculum from a shared content repository.\n\nThe HubSpot CRM integration I built for lead capture and escalation routing is the same pattern as a loan origination workflow where a customer action triggers a compliance check and automated handoff in another system.` },
+
+    { t: "Integration lifecycle, every phase", f: "verbal", m: 8,
+      p: "Walk through the lifecycle of a B2B SaaS integration from contract signed to live. Name every phase and one thing that can go wrong at each. Under 2 minutes.",
+      g: ["Discovery, credentials/auth, schema mapping, test environment, validation, go-live, monitoring", "At least one failure mode per phase"],
+      a: `Discovery: you find out what systems the customer actually uses — not what was in the sales notes. Failure: undisclosed legacy system with no API.\n\nCredentials: customer provides API keys or completes OAuth. Failure: IT hasn't provisioned the right permission scopes.\n\nSchema mapping: align your data model to theirs. Failure: field names match but data types don't.\n\nTest environment: run events through a sandbox. Failure: sandbox behaves differently than production.\n\nValidation: customer confirms data looks right. Failure: they don't actually review it until after go-live.\n\nGo-live: flip to production.\n\nMonitoring: watch the first 48 hours. Failure: nobody's watching.` }
+  ]},
+
+  debug: { label: "Debug narration", drills: [
+    { t: "Silent integration failure", f: "verbal", m: 12,
+      p: "A customer reports their AI agent isn't responding to new leads. No errors are showing in the UI. Walk through how you'd diagnose this out loud, as if you're on a call with a senior engineer.",
+      g: ["Start from the surface and work inward", "Name specific things to check: webhook delivery logs, auth, payload structure, routing rules", "End with a hypothesis"],
+      a: `First I'd check whether events are actually being sent — pull the webhook delivery logs on the source system side to confirm events are firing.\n\nIf they're firing, check whether they're reaching our endpoint — look at ingestion logs for that customer's configuration.\n\nIf events are arriving, check whether the agent configuration is active and routing rules are correct.\n\nThen I'd look at the payload itself — maybe the field that triggers the 'new lead' routing changed after a source system update and the agent isn't matching it anymore.\n\nHypothesis: silent schema mismatch, or a routing condition that no longer matches the current payload structure.` },
+
+    { t: "Intermittent sync failures", f: "written", m: 12,
+      p: "A customer says 'sometimes the sync works, sometimes it doesn't' — roughly 30% failure rate, no obvious pattern on their end. Write your diagnostic plan as a structured message to engineering.",
+      g: ["Intermittent failures: think rate limits, timeouts, race conditions", "Ask for specific log data that would confirm or rule out each hypothesis", "Propose a hypothesis and a way to confirm it"],
+      a: `Seeing intermittent sync failures for [customer] — roughly 30% failure rate with no pattern on their end.\n\nThree likely candidates: rate limiting (source system throttling our requests during peak load), timeout (our handler taking too long on certain payload sizes), or race condition if events sometimes arrive out of order.\n\nCan you pull the error logs for failed events over the last 7 days and flag whether they cluster around specific times of day or payload types? If it's rate limiting, we'll see 429s. Timeout would show as 504s or hanging requests. Race condition is harder to confirm — would show as correct events processed out of sequence.\n\nHypothesis is rate limiting given the 30% figure, but want to confirm before proposing a fix.` }
+  ]}
+};
+
+const done = {};
+let total = 0;
+Object.values(M).forEach(mod => total += mod.drills.length);
+
+function updateProgress() {
+  const n = Object.values(done).filter(Boolean).length;
+  document.getElementById('prog').style.width = Math.round(n / total * 100) + '%';
+  document.getElementById('prog-label').textContent = n + ' of ' + total + ' complete';
+}
+
+function render(key) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.key === key));
+  const mod = M[key];
+  const c = document.getElementById('content');
+  c.innerHTML = '';
+
+  mod.drills.forEach((d, i) => {
+    const id = key + '_' + i;
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const isDone = done[id];
+    const formatClass = d.f === 'verbal' ? 'b-verbal' : 'b-written';
+    const formatLabel = d.f === 'verbal' ? 'out loud' : 'written';
+
+    card.innerHTML = `
+      <div class="meta">
+        <span class="badge ${formatClass}">${formatLabel}</span>
+        <span class="badge b-mins">${d.m} min</span>
+      </div>
+      <div class="drill-title">${d.t}</div>
+      <div class="prompt">${d.p}</div>
+      <ul class="guide">${d.g.map(g => `<li>${g}</li>`).join('')}</ul>
+      <button class="reveal-btn" onclick="toggleModel('${id}')">Show model answer</button>
+      <div class="model" id="model_${id}">
+        <span class="model-note">Model answer — read after your attempt, not before.</span>${d.a}
+      </div>
+      <div class="actions">
+        <button class="done-btn${isDone ? ' ok' : ''}" id="done_${id}" onclick="markDone('${id}')">
+          ${isDone ? '✓ Done' : 'Mark complete'}
+        </button>
+      </div>
+    `;
+    c.appendChild(card);
+  });
+}
+
+function toggleModel(id) {
+  const el = document.getElementById('model_' + id);
+  const btn = el.previousElementSibling;
+  const visible = el.classList.toggle('vis');
+  btn.textContent = visible ? 'Hide model answer' : 'Show model answer';
+}
+
+function markDone(id) {
+  done[id] = !done[id];
+  const btn = document.getElementById('done_' + id);
+  btn.textContent = done[id] ? '✓ Done' : 'Mark complete';
+  btn.className = 'done-btn' + (done[id] ? ' ok' : '');
+  updateProgress();
+}
+
+const tabsEl = document.getElementById('tabs');
+Object.entries(M).forEach(([k, mod]) => {
+  const b = document.createElement('button');
+  b.className = 'tab';
+  b.dataset.key = k;
+  b.textContent = mod.label;
+  b.onclick = () => render(k);
+  tabsEl.appendChild(b);
+});
+
+render('webhooks');
+</script>
+</body>
+</html>
